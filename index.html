@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>连连看 - 网页版经典消除游戏 (Lianliankan Online)</title>
+  <meta name="description" content="精美现代网页版连连看游戏，支持0折、1折、2折路径消除、死局自动重排、炫酷激光折线特效、连击与丰富道具系统，适配桌面与移动端。">
+  <meta name="keywords" content="连连看, 消除游戏, 网页游戏, Lianliankan, Connect Pair, 休闲游戏">
+  
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- 顶栏导航与通用控制 -->
+    <header class="game-header">
+      <div class="logo-section">
+        <span class="logo-icon">✨</span>
+        <div class="logo-title">
+          <h1>连连看</h1>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button id="btn-mute" class="icon-btn" title="切换声音" aria-label="切换声音">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="暂停游戏 [Space]" aria-label="暂停游戏">⏸️</button>
+        <button id="btn-settings" class="icon-btn" title="游戏设置/难度/主题" aria-label="游戏设置">⚙️</button>
+        <button id="btn-help" class="icon-btn" title="规则说明" aria-label="规则说明">❓</button>
+      </div>
+    </header>
+
+    <!-- 游戏数据面板 (HUD) -->
+    <section class="hud-panel" aria-label="游戏状态信息">
+      <div class="hud-top-row">
+        <div class="stat-group">
+          <div class="stat-item">
+            <span class="stat-label">得分</span>
+            <span id="val-score" class="stat-value score">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">最高分</span>
+            <span id="val-highscore" class="stat-value high-score">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">模式</span>
+            <span id="mode-badge" class="stat-value" style="font-size: 18px; color: #a4b3d6;">进阶挑战</span>
+          </div>
+        </div>
+
+        <div id="combo-badge" class="combo-badge hidden">
+          <span class="combo-icon">🔥</span>
+          <span id="combo-text">Combo x2!</span>
+        </div>
+      </div>
+
+      <!-- 时间倒计时条 -->
+      <div class="timer-container">
+        <div class="timer-info">
+          <span>剩余时间</span>
+          <span id="timer-text">120s</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="timer-bar" class="progress-bar-fill" style="width: 100%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 核心对战场 -->
+    <main class="game-arena">
+      <div id="board-container" class="board-container">
+        <div id="board-grid" class="board-grid"></div>
+        <canvas id="fx-canvas" class="fx-canvas"></canvas>
+      </div>
+    </main>
+
+    <!-- 底部道具栏 -->
+    <footer class="props-bar">
+      <button id="btn-hint" class="prop-btn" title="提示一对可行连线 [H]" aria-label="提示">
+        <span class="prop-icon">💡</span>
+        <div class="prop-info">
+          <span class="prop-name">提示</span>
+          <span class="prop-count">x<span id="count-hint">3</span></span>
+        </div>
+        <span class="prop-badge-key">H</span>
+      </button>
+
+      <button id="btn-shuffle" class="prop-btn" title="剩余棋子重新排列 [S]" aria-label="重排">
+        <span class="prop-icon">🔀</span>
+        <div class="prop-info">
+          <span class="prop-name">重排</span>
+          <span class="prop-count">x<span id="count-shuffle">3</span></span>
+        </div>
+        <span class="prop-badge-key">S</span>
+      </button>
+
+      <button id="btn-bomb" class="prop-btn" title="随机自动炸毁一对 [B]" aria-label="炸弹">
+        <span class="prop-icon">💣</span>
+        <div class="prop-info">
+          <span class="prop-name">炸弹</span>
+          <span class="prop-count">x<span id="count-bomb">2</span></span>
+        </div>
+        <span class="prop-badge-key">B</span>
+      </button>
+
+      <button id="btn-freeze" class="prop-btn" title="增加时间并短暂冻结倒计时 [F]" aria-label="冻结">
+        <span class="prop-icon">⏱️</span>
+        <div class="prop-info">
+          <span class="prop-name">时钟</span>
+          <span class="prop-count">x<span id="count-freeze">2</span></span>
+        </div>
+        <span class="prop-badge-key">F</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- 弹窗系统 -->
+
+  <!-- 暂停弹窗 -->
+  <div id="modal-pause" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-icon">⏸️</div>
+      <h2 class="modal-title">游戏已暂停</h2>
+      <p class="modal-desc">深呼吸一下，准备好继续挑战了吗？</p>
+      <div class="modal-actions">
+        <button id="btn-resume" class="btn-primary">继续游戏</button>
+        <button id="btn-restart-pause" class="btn-secondary">重新开始</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 胜利通关弹窗 -->
+  <div id="modal-win" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-icon">🏆</div>
+      <h2 class="modal-title" style="color: #ffd700;">完美通关！</h2>
+      <p class="modal-desc">太棒了！所有方块已全部消除！</p>
+      <div class="modal-stats">
+        <div>
+          <div class="stat-label">最终得分</div>
+          <div id="win-score" class="stat-value score" style="font-size: 28px;">0</div>
+        </div>
+        <div>
+          <div class="stat-label">时间加成</div>
+          <div id="win-bonus" class="stat-value" style="font-size: 28px; color: #00ff99;">+0</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-win-next" class="btn-primary">再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 游戏结束弹窗 -->
+  <div id="modal-gameover" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-icon">⌛</div>
+      <h2 class="modal-title" style="color: #ff3b30;">时间耗尽！</h2>
+      <p class="modal-desc">别灰心，再接再厉，刷新你的最好成绩！</p>
+      <div class="modal-stats">
+        <div>
+          <div class="stat-label">本局得分</div>
+          <div id="over-score" class="stat-value score" style="font-size: 26px;">0</div>
+        </div>
+        <div>
+          <div class="stat-label">最高纪录</div>
+          <div id="over-high" class="stat-value high-score" style="font-size: 26px;">0</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-over-retry" class="btn-primary">立即重试</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置/模式/主题弹窗 -->
+  <div id="modal-settings" class="modal-overlay">
+    <div class="modal-card">
+      <h2 class="modal-title">游戏设置</h2>
+      
+      <div class="select-group">
+        <label>选择关卡与模式：</label>
+        <div id="difficulty-options" class="option-chips"></div>
+      </div>
+
+      <div class="select-group">
+        <label>选择棋子主题：</label>
+        <div id="theme-options" class="option-chips"></div>
+      </div>
+
+      <div class="modal-actions" style="margin-top: 10px;">
+        <button id="btn-save-settings" class="btn-primary">保存并重新开始</button>
+        <button class="btn-secondary btn-close-modal">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 规则帮助弹窗 -->
+  <div id="modal-help" class="modal-overlay">
+    <div class="modal-card" style="text-align: left;">
+      <h2 class="modal-title" style="text-align: center;">连连看游戏规则</h2>
+      <div class="modal-desc" style="font-size: 14px; display: flex; flex-direction: column; gap: 10px;">
+        <p>1. <strong>基本规则</strong>：点击两个相同的棋子，若它们之间的连线转折不超过 <strong>2个直角弯（最多3段线段）</strong>，且中间没有其他棋子阻挡，即可成功消除。</p>
+        <p>2. <strong>外围连线</strong>：棋盘外围拥有一圈虚拟通道，可以从最边缘绕出进行两折消除。</p>
+        <p>3. <strong>连击奖励</strong>：在 3.2 秒内连续消除可积累 Combo，享受最高 4 倍积分暴击加成！</p>
+        <p>4. <strong>死局保护</strong>：当棋盘中没有任何可消除的棋子时，系统会自动洗牌重新分布，保证永不卡关。</p>
+        <p>5. <strong>快捷键提示</strong>：<code>H</code> 提示，<code>S</code> 重排，<code>B</code> 炸弹，<code>F</code> 冻结时间，<code>空格</code> 暂停/继续。</p>
+      </div>
+      <div class="modal-actions" style="margin-top: 10px;">
+        <button class="btn-primary btn-close-modal" style="width: 100%;">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 核心脚本引入 -->
+  <script src="js/audio.js"></script>
+  <script src="js/pathfinder.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

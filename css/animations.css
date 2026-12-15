@@ -1,0 +1,102 @@
+/* 游戏专属微动效与关键帧动画 */
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.5), inset 0 0 8px rgba(0, 240, 255, 0.3);
+    border-color: rgba(0, 240, 255, 0.9);
+    transform: scale(1.05);
+  }
+  50% {
+    box-shadow: 0 0 22px rgba(0, 240, 255, 0.85), inset 0 0 16px rgba(0, 240, 255, 0.6);
+    border-color: #00f0ff;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes hintPulse {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.6), inset 0 0 10px rgba(255, 215, 0, 0.4);
+    border-color: #ffd700;
+    transform: scale(1.05);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.95), inset 0 0 18px rgba(255, 215, 0, 0.7);
+    border-color: #ffffff;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes tileShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-3deg); }
+  40% { transform: translateX(6px) rotate(3deg); }
+  60% { transform: translateX(-4px) rotate(-1.5deg); }
+  80% { transform: translateX(4px) rotate(1.5deg); }
+}
+
+@keyframes comboBounce {
+  0% { transform: scale(0.85); }
+  50% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.8) translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes shuffleSpin {
+  0% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50% { transform: scale(0.7) rotate(180deg); opacity: 0.4; }
+  100% { transform: scale(1) rotate(360deg); opacity: 1; }
+}
+
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes freezeShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.tile-selected {
+  animation: pulseGlow 1.2s infinite ease-in-out !important;
+  z-index: 10;
+}
+
+.tile-hint {
+  animation: hintPulse 1s infinite ease-in-out !important;
+  z-index: 9;
+}
+
+.shake-anim {
+  animation: tileShake 0.32s ease-in-out !important;
+}
+
+.combo-badge-active {
+  animation: comboBounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.shuffle-anim-board {
+  animation: shuffleSpin 0.45s ease-in-out;
+}
